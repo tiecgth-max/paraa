@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d111b">
+  <meta name="description" content="แดชบอร์ดตั้งค่าเอฟเฟกต์โดเนทสำหรับ EasyDonate และ OBS">
+  <title>Donation FX Studio — เอฟเฟกต์โดเนทสำหรับ OBS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="stage" aria-live="polite"></div>
+
+  <div id="app" class="app-shell">
+    <aside class="sidebar" aria-label="เมนูหลัก">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <div class="brand-name">DONATION<span>FX</span></div>
+          <div class="brand-caption">STUDIO / 01</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="side-link active" href="#overview" data-nav="overview"><span class="nav-icon">⌂</span><span>ภาพรวม</span></a>
+        <a class="side-link" href="#connection" data-nav="connection"><span class="nav-icon">⌁</span><span>การเชื่อมต่อ</span></a>
+        <a class="side-link" href="#effects" data-nav="effects"><span class="nav-icon">✦</span><span>กฎเอฟเฟกต์</span><span class="nav-count" id="navRuleCount">0</span></a>
+        <a class="side-link" href="#overlay" data-nav="overlay"><span class="nav-icon">◉</span><span>OBS Overlay</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="mini-status"><span class="status-dot" id="sidebarDot"></span><div><strong id="sidebarStatus">ยังไม่เชื่อมต่อ</strong><small>สถานะ EasyDonate</small></div></div>
+        <div class="version-tag">LOCAL CONFIG <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong>เอฟเฟกต์โดเนท</strong></div>
+        <div class="top-actions">
+          <div class="connection-pill" id="connectionPill"><span class="status-dot"></span><span id="pillText">ยังไม่เชื่อมต่อ</span></div>
+          <button class="icon-button" id="resetBtn" type="button" title="รีเซ็ตการตั้งค่า" aria-label="รีเซ็ตการตั้งค่า">↺</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="hero" id="overview">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> DONATION CONTROL CENTER</div>
+            <h1>ทำให้ทุกโดเนท<br><em>มีจังหวะของตัวเอง</em></h1>
+            <p>จัดการเอฟเฟกต์บนสตรีมของคุณให้พร้อมใช้งานในไม่กี่ขั้นตอน ตั้งแต่ยอดเล็กไปจนถึงโดเนทที่ต้องมีซีนพิเศษ</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-scroll="effects"><span>ตั้งค่าเอฟเฟกต์</span><b>↗</b></button>
+              <button class="text-button" type="button" data-scroll="overlay">ดูวิธีใช้กับ OBS <span>→</span></button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="hero-core"><span class="core-spark">✦</span><strong>LIVE</strong><small>DONATION FX</small></div>
+            <div class="floating-note note-top"><span class="note-dot"></span><div><b>100฿</b><small>เอฟเฟกต์ระดับสูง</small></div></div>
+            <div class="floating-note note-bottom"><span class="wave-icon">∿</span><div><b>QUEUE READY</b><small>เล่นต่อเนื่อง ไม่ทับซ้อน</small></div></div>
+          </div>
+        </section>
+
+        <section class="metric-grid" aria-label="สรุปสถานะ">
+          <article class="metric-card accent-card"><div class="metric-top"><span class="metric-label">กฎเอฟเฟกต์</span><span class="metric-icon">✦</span></div><strong id="ruleMetric">0</strong><p>ระดับที่ตั้งค่าไว้</p><div class="metric-bar"><span id="ruleBar"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">คิวการแสดงผล</span><span class="metric-icon">≋</span></div><strong id="queueMetric">0</strong><p>รายการรอเล่นตอนนี้</p><div class="queue-preview"><i></i><i></i><i></i><span>พร้อมรับโดเนทใหม่</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">โหมดทำงาน</span><span class="metric-icon">◉</span></div><strong id="modeMetric">SETUP</strong><p id="modeDescription">กำลังตั้งค่าบนหน้านี้</p><div class="mode-track"><span></span><b>OBS READY</b></div></article>
+        </section>
+
+        <section class="panel" id="connection">
+          <div class="section-heading"><div><div class="section-kicker">01 / CONNECTION</div><h2>เชื่อมต่อ <span>EasyDonate</span></h2><p>ข้อมูล API key จะถูกเก็บไว้ในอุปกรณ์นี้เท่านั้น</p></div><div class="section-badge"><span class="status-dot" id="connectionDot"></span><span id="connectionLabel">ยังไม่ตรวจสอบ</span></div></div>
+          <div class="connection-layout">
+            <div class="form-stack">
+              <label class="field-label" for="key">API KEY <span>scope: read:donations</span></label>
+              <div class="input-wrap"><input id="key" type="password" autocomplete="off" placeholder="วาง API key ของคุณที่นี่"><button class="input-action" id="toggleKey" type="button" aria-label="แสดงหรือซ่อน API key">แสดง</button></div>
+              <label class="field-label" for="base">API BASE URL</label>
+              <input id="base" type="url" value="https://easydonate.app" placeholder="https://easydonate.app">
+              <div class="form-actions"><button class="button button-dark" id="check" type="button"><span class="button-spinner" aria-hidden="true"></span>ทดสอบการเชื่อมต่อ <b>→</b></button><span class="inline-hint">เรียกข้อมูลจาก <code>/api/v1/donations</code></span></div>
+            </div>
+            <div class="connection-result" id="connectionResult"><div class="result-icon">⌁</div><div><strong>พร้อมตรวจสอบการเชื่อมต่อ</strong><p>ใส่ API key แล้วกดปุ่มทดสอบ เพื่อดูจำนวนโดเนทล่าสุด</p></div></div>
+          </div>
+        </section>
+
+        <section class="panel" id="effects">
+          <div class="section-heading"><div><div class="section-kicker">02 / EFFECT RULES</div><h2>กฎเอฟเฟกต์ <span>ตามยอดเงิน</span></h2><p>ระบบจะเลือกกฎที่มียอดขั้นต่ำสูงสุดซึ่งไม่เกินยอดโดเนท</p></div><button class="button button-outline" id="addRule" type="button"><span>＋</span> เพิ่มเอฟเฟกต์</button></div>
+          <div class="rules-head"><span>LEVEL</span><span>ยอดขั้นต่ำ (บาท)</span><span>ไฟล์วิดีโอ .WEBM</span><span></span></div>
+          <div id="rules" class="rules-list"></div>
+          <div class="rules-foot"><span class="legend-dot"></span> วิดีโอพื้นหลังโปร่งใสจะแสดงเต็มหน้าจอใน OBS Overlay <span class="rule-tip">เคล็ดลับ: ตั้งกฎสูงสุดไว้ท้ายสุดเพื่อให้เลือกง่าย</span></div>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel test-panel" id="testPanel">
+            <div class="section-heading compact"><div><div class="section-kicker">03 / LIVE TEST</div><h2>ทดลองเล่น <span>เอฟเฟกต์</span></h2></div><span class="live-badge"><i></i> LIVE PREVIEW</span></div>
+            <p class="panel-description">จำลองโดเนทเพื่อดูเอฟเฟกต์ ชื่อ จำนวนเงิน และข้อความก่อนนำไปใช้จริง</p>
+            <div class="test-form-grid"><div><label class="field-label" for="testName">ชื่อผู้โดเนท</label><input id="testName" value="ผู้สนับสนุนใจดี" placeholder="เช่น คุณสมชาย"></div><div><label class="field-label" for="testAmt">ยอดโดเนท</label><div class="amount-input"><input id="testAmt" type="number" min="0" value="100"><span>฿</span></div></div></div>
+            <label class="field-label" for="testMessage">ข้อความ</label><input id="testMessage" value="ส่งกำลังใจให้สตรีมครับ!" placeholder="ข้อความจากผู้โดเนท">
+            <button class="button button-primary full-button" id="test" type="button"><span>▶</span> เล่นตัวอย่างเอฟเฟกต์</button>
+          </article>
+
+          <article class="panel queue-panel">
+            <div class="section-heading compact"><div><div class="section-kicker">QUEUE MONITOR</div><h2>คิวการแสดงผล</h2></div><span class="queue-count" id="queueCount">0 รายการ</span></div>
+            <div class="queue-list" id="queueList"><div class="empty-state"><div class="empty-icon">≋</div><strong>คิวว่างอยู่</strong><span>กดเล่นตัวอย่างเพื่อดูสถานะคิว</span></div></div>
+          </article>
+        </section>
+
+        <section class="panel obs-panel" id="overlay">
+          <div class="obs-visual" aria-hidden="true"><div class="obs-window"><span class="window-dot red"></span><span class="window-dot yellow"></span><span class="window-dot green"></span><div class="obs-grid"><i></i><i></i><i></i><b>OBS</b></div></div><div class="obs-signal">◉</div></div>
+          <div class="obs-copy"><div class="section-kicker">04 / BROADCAST OUTPUT</div><h2>พร้อมขึ้นจอใน <span>OBS</span> หรือยัง?</h2><p>สร้างลิงก์ Overlay แบบพื้นหลังโปร่งใส แล้วนำไปวางใน Browser Source ของ OBS ได้ทันที</p><div class="obs-steps"><span><b>01</b> สร้างลิงก์</span><span><b>02</b> คัดลอกไป OBS</span><span><b>03</b> เริ่มรับโดเนท</span></div><button class="button button-primary" id="makeLink" type="button">สร้างลิงก์สำหรับ OBS <b>↗</b></button><div class="link-output" id="linkNote" aria-live="polite"></div></div>
+        </section>
+
+        <footer class="footer"><span>DONATION FX STUDIO</span><span>การตั้งค่าทั้งหมดอยู่ในอุปกรณ์นี้ · <button id="clearData" type="button">ล้างข้อมูล</button></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
