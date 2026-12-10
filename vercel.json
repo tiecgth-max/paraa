@@ -1,6 +1,13 @@
 {
-  "rewrites": [
-    { "source": "/overlay", "destination": "/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+  "version": 2,
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "api/donations.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/donations(?:/)?", "dest": "/api/donations.js" },
+    { "src": "/overlay", "dest": "/index.html" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
