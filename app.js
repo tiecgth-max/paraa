@@ -17,6 +17,10 @@ let busy = false;
 let queueHistory = [];
 let toastTimer;
 
+function usesServerProxy() {
+  return location.hostname === 'paraa-blue.vercel.app' || location.hostname.endsWith('.vercel.app');
+}
+
 function encodeConfig(value) {
   return btoa(unescape(encodeURIComponent(JSON.stringify(value))));
 }
@@ -181,8 +185,11 @@ function normalize(item) {
   };
 }
 async function fetchDonations(config) {
-  if (!config.base) throw new Error('ยังไม่ได้ระบุ API Base URL');
-  const response = await fetch(`${config.base.replace(/\/$/, '')}/api/v1/donations`, { headers: { Authorization: `Bearer ${config.key}` } });
+  const proxy = usesServerProxy();
+  if (!proxy && !config.base) throw new Error('ยังไม่ได้ระบุ API Base URL');
+  const endpoint = proxy ? '/api/donations' : `${config.base.replace(/\/$/, '')}/api/v1/donations`;
+  const headers = proxy ? {} : { Authorization: `Bearer ${config.key}` };
+  const response = await fetch(endpoint, { headers });
   const json = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(`${response.status}: ${JSON.stringify(json).slice(0, 180)}`);
   return listFrom(json).map(normalize);
@@ -208,13 +215,14 @@ async function checkConnection() {
 }
 function createOverlayLink() {
   saveConfig();
-  const url = `${location.href.split('#')[0]}#overlay=${encodeConfig(cfg)}`;
+  const overlayConfig = usesServerProxy() ? { ...cfg, key: '' } : cfg;
+  const url = `${location.href.split('#')[0]}#overlay=${encodeConfig(overlayConfig)}`;
   if (!navigator.clipboard?.writeText) {
     $('linkNote').textContent = url;
     return;
   }
   navigator.clipboard.writeText(url).then(() => {
-    $('linkNote').textContent = 'คัดลอกลิงก์แล้ว · นำไปวางใน OBS → Browser Source → URL (ลิงก์นี้มี API key อยู่ภายใน ห้ามเผยแพร่)';
+    $('linkNote').textContent = usesServerProxy() ? 'คัดลอกลิงก์แล้ว · API Key ถูกเก็บบน Vercel Server เท่านั้น นำลิงก์นี้ไปวางใน OBS → Browser Source' : 'คัดลอกลิงก์แล้ว · นำไปวางใน OBS → Browser Source → URL (ลิงก์นี้มี API key อยู่ภายใน ห้ามเผยแพร่)';
     showToast('คัดลอกลิงก์สำหรับ OBS แล้ว');
   }).catch(() => { $('linkNote').textContent = url; });
 }
